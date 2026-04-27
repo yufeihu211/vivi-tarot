@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>文艺复兴·星轨塔罗</title>
+    <style>
+        /* === 视觉基础 === */
+       /* 1. 色调：深紫色/神秘学颜色，并加入呼吸动画 */
+body {
+    background:
+        radial-gradient(circle at 16% 20%, #a894cc 0%, transparent 40%),
+        radial-gradient(circle at 84% 18%, #806fb8 0%, transparent 42%),
+        radial-gradient(circle at 24% 78%, #c596cd 0%, transparent 38%),
+        radial-gradient(circle at 76% 74%, #d6a1b4 0%, transparent 40%),
+        linear-gradient(160deg, #5d4b85 0%, #7a6aa6 45%, #9a8abb 100%);
+    background-size: 200% 200%; /* 为动画准备呼吸空间 */
+    animation: gradientBreathing 12s ease-in-out infinite; /* 引入呼吸动画 */
+    color: #ffffff; /* 正文字色 */
+    font-family: "Georgia", "Times New Roman", "Songti SC", "STSong", "SimSun", serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    text-align: center;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.16) 0%, transparent 44%);
+    mix-blend-mode: normal;
+    filter: blur(34px);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 34%, rgba(32, 20, 52, 0.28) 100%);
+}
+
+/* 定义呼吸动画逻辑 */
+@keyframes gradientBreathing {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+        /* 3. 字体与仪式感标题 */
+        h1 {
+            font-family: "Great Vibes", cursive;
+            font-size: clamp(3.2rem, 7vw, 4.8rem);
+            font-weight: 400;
+            margin-top: 50px;
+            text-transform: none;
+            letter-spacing: 1px;
+            color: #ffffff;
+            -webkit-text-fill-color: #ffffff;
+            -webkit-text-stroke: 0.7px rgba(255, 232, 255, 0.9);
+            text-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.95),
+                0 0 8px rgba(255, 255, 255, 0.7),
+                0 0 18px rgba(255, 228, 255, 0.45),
+                0 3px 12px rgba(42, 24, 71, 0.5);
+            line-height: 1.1;
+        }
+
+        /* === 仪式输入区 === */
+        #ritual-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            gap: 12px;
+            transition: opacity 1s;
+            max-width: 760px;
+            padding: 0 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ritual-guide {
+            margin: 0 auto 10px;
+            max-width: 640px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            color: #ffffff;
+            font-weight: 400;
+            text-shadow:
+                0 0 6px rgba(255, 240, 255, 0.45),
+                0 2px 10px rgba(37, 18, 61, 0.55);
+        }
+
+        #user-question {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid #d4c1f1;
+            color: #111111;
+            padding: 15px;
+            width: min(560px, 86vw);
+            text-align: center;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            outline: none;
+            --mx: 50%;
+            --my: 50%;
+            background-image:
+                radial-gradient(circle at var(--mx) var(--my), rgba(222, 193, 255, 0.34), rgba(222, 193, 255, 0) 45%),
+                linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06));
+            box-shadow: 0 0 0 rgba(210, 174, 255, 0);
+            transition: box-shadow 260ms ease, border-color 260ms ease, transform 260ms ease;
+            text-shadow: 0 0 0 transparent;
+        }
+
+        #user-question:focus {
+            border-color: #ead7ff;
+            box-shadow: 0 0 18px rgba(210, 174, 255, 0.36);
+            transform: translateY(-1px);
+        }
+
+        #user-question::placeholder {
+            color: rgba(223, 204, 255, 0.75);
+        }
+
+        #user-question.typing-glow {
+            animation: typingGlow 420ms ease;
+        }
+
+        .ink-transition {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9;
+            opacity: 0;
+        }
+
+        .ink-transition::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            width: 140vmax;
+            height: 140vmax;
+            transform: translate(-50%, -50%) scale(0.02);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(219, 187, 255, 0.32), rgba(143, 96, 201, 0.22) 42%, rgba(71, 42, 110, 0.12) 72%, rgba(19, 10, 34, 0.02) 100%),
+                repeating-radial-gradient(
+                    circle at 50% 50%,
+                    rgba(223, 201, 255, 0.08) 0 8px,
+                    rgba(88, 54, 134, 0.08) 8px 16px
+                );
+            filter: blur(1.5px);
+        }
+
+        .ink-transition.active {
+            opacity: 1;
+        }
+
+        .ink-transition.active::before {
+            animation: inkBloom 800ms cubic-bezier(0.2, 0.72, 0.2, 1) forwards;
+        }
+
+        /* 古典金色按钮 */
+        button {
+            background: linear-gradient(135deg, #d4af37, #f1e5ac);
+            color: #1a0f0a;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.4s;
+        }
+
+        button:hover {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* === 抽牌核心区 === */
+        #main-display {
+            display: none; /* 初始隐藏 */
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        #cards-container {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* === 卡牌视觉核心 === */
+        .card-scene {
+            width: 170px;
+            height: 290px;
+            perspective: 1000px; /* 3D 翻牌视角 */
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* === 解决无图片的核心：唯美占位 === */
+        /* 卡牌背面 (所有牌共用一个唯美神秘设计) */
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: #1a0f1f; /* 深紫色 */
+            border: 3px solid #d4c1f1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            color: #c0a0ff;
+            box-shadow: inset 0 0 30px rgba(192, 160, 255, 0.2), 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .manuscript-glyph {
+            width: 78%;
+            height: 78%;
+            stroke: #d4c1f1;
+            stroke-width: 2.2;
+            fill: none;
+            opacity: 0.75;
+            filter: drop-shadow(0 0 6px rgba(212, 193, 241, 0.28));
+        }
+
+        /* 卡牌正面 (翻开后显示数据) */
+        .card-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+            background:
+                radial-gradient(circle at 50% 20%, rgba(230, 206, 255, 0.16), transparent 50%),
+                linear-gradient(145deg, #362341 0%, #2c1b33 45%, #241429 100%);
+            border: 2px solid transparent;
+            border-image: linear-gradient(140deg, #fbe6a9 0%, #d4af37 22%, #fff4ce 50%, #b7881c 78%, #f3d57a 100%) 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #f1e5ac;
+            text-align: center;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+            box-shadow:
+                inset 0 0 26px rgba(236, 203, 126, 0.18),
+                0 0 0 1px rgba(255, 235, 179, 0.25);
+        }
+
+        .card-front::before,
+        .card-front::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .card-front::before {
+            border: 1px solid rgba(247, 221, 152, 0.6);
+            background:
+                linear-gradient(45deg, transparent 12%, rgba(255, 224, 148, 0.42) 12.8%, transparent 14%) top left / 30px 30px no-repeat,
+                linear-gradient(-45deg, transparent 12%, rgba(255, 224, 148, 0.42) 12.8%, transparent 14%) top right / 30px 30px no-repeat,
+                linear-gradient(135deg, transparent 12%, rgba(255, 224, 148, 0.42) 12.8%, transparent 14%) bottom left / 30px 30px no-repeat,
+                linear-gradient(-135deg, transparent 12%, rgba(255, 224, 148, 0.42) 12.8%, transparent 14%) bottom right / 30px 30px no-repeat,
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 224, 148, 0.12) 0 2px,
+                    transparent 2px 8px
+                );
+        }
+
+        .card-front::after {
+            inset: 16px;
+            border: 1px dashed rgba(244, 212, 126, 0.42);
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0 8px,
+                    rgba(247, 219, 140, 0.24) 8px 10px,
+                    transparent 10px 18px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0 8px,
+                    rgba(247, 219, 140, 0.18) 8px 10px,
+                    transparent 10px 18px
+                );
+            mix-blend-mode: normal;
+            opacity: 0.58;
+        }
+
+        .card-front h2 {
+            font-size: 1.5rem;
+            margin: 0;
+            background: linear-gradient(to right, #f1e5ac, #d4af37);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card.oracle-flip {
+            animation: oracleFlip 0.9s ease-in-out;
+        }
+
+        /* === AI 解读区 === */
+        #interpretation-box {
+            max-width: 650px;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.12));
+            padding: 30px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            text-align: center;
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: #ffffff;
+            display: none;
+            box-shadow:
+                0 14px 34px rgba(44, 26, 64, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(14px) saturate(120%);
+            -webkit-backdrop-filter: blur(14px) saturate(120%);
+        }
+        
+        #interpretation-box h3 {
+            color: #ffffff;
+            margin-top: 0;
+            text-shadow:
+                0 0 8px rgba(255, 240, 255, 0.45),
+                0 2px 10px rgba(42, 24, 71, 0.55);
+        }
+
+        #interpretation-box .segment {
+            margin: 14px 0;
+            text-align: center;
+        }
+
+        #interpretation-box .segment strong {
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-shadow:
+                0 0 8px rgba(255, 240, 255, 0.45),
+                0 2px 10px rgba(42, 24, 71, 0.55);
+        }
+
+        #interpretation-box .closing {
+            margin-top: 20px;
+            color: #ffffff;
+            text-shadow:
+                0 0 8px rgba(255, 240, 255, 0.45),
+                0 2px 10px rgba(42, 24, 71, 0.55);
+        }
+
+        @keyframes oracleFlip {
+            0% { transform: rotateY(180deg); }
+            50% { transform: rotateY(360deg); }
+            100% { transform: rotateY(180deg); }
+        }
+
+        @keyframes typingGlow {
+            0% { box-shadow: 0 0 0 rgba(210, 174, 255, 0); }
+            35% { box-shadow: 0 0 20px rgba(210, 174, 255, 0.4); }
+            100% { box-shadow: 0 0 10px rgba(210, 174, 255, 0.22); }
+        }
+
+        @keyframes inkBloom {
+            0% {
+                transform: translate(-50%, -50%) scale(0.02);
+                opacity: 0.1;
+            }
+            45% {
+                opacity: 0.65;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem !important; margin-top: 20px !important; }
+            #ritual-zone { margin-top: 20px !important; }
+            #user-question { width: 85% !important; font-size: 1rem !important; }
+            #cards-container { 
+                flex-direction: column !important; 
+                align-items: center !important; 
+                gap: 20px !important; 
+            }
+            .card-scene { width: 140px !important; height: 240px !important; }
+            #interpretation-box { width: 90% !important; font-size: 1.1rem !important; padding: 15px !important; }
+            button { padding: 12px 30px !important; font-size: 1rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ritual-zone">
+        <h1>Whisper Your Question</h1>
+        <p class="ritual-guide">请先写下你此刻最想被理解的问题。把它想象成一封写给命运的短笺：越真诚、越具体，牌阵给出的回响就越清晰。</p>
+        <p class="ritual-guide">Write your question softly and clearly, then begin the ritual when your breath feels calm.</p>
+        <input type="text" placeholder="在羊皮纸上书写..." id="user-question">
+        <br>
+        <button onclick="drawCards()">开始仪式</button>
+    </div>
+
+    <div id="main-display">
+        <div id="cards-container"></div>
+        <div id="interpretation-box"></div>
+    </div>
+    <div id="inkTransition" class="ink-transition" aria-hidden="true"></div>
+
+    <script>
+        const tarotData = {
+            major_arcana: [
+                { id: "00", name: "愚者 (The Fool)", interpretation: "你是站在悬崖边追逐蝴蝶的孩子。不必担心地图，当下的每一步都是路。有时候，跳下去才会有翅膀。" },
+                { id: "01", name: "魔术师 (The Magician)", interpretation: "宇宙的所有元素都已摆在你的桌上。你不需要外界的准许，因为你就是那个点燃火焰的人。现在，开始你的表演。" },
+                { id: "02", name: "女祭司 (The High Priestess)", interpretation: "在黑白石柱之间，藏着未说出口的真相。闭上眼，你会听到灵魂的耳语。答案不在逻辑里，而在你的呼吸中。" },
+                { id: "03", name: "皇后 (The Empress)", interpretation: "你是大地的女儿。这一刻，请允许自己去感受美、去爱、去丰盛。你播下的种子正以想象不到的方式萌发。" },
+                { id: "04", name: "皇帝 (The Emperor)", interpretation: "建立你的规则。这不是为了统治，而是为了在混乱中建立秩序。力量源于自律，稳健方能长青。" },
+                { id: "05", name: "教皇 (The Hierophant)", interpretation: "去寻找那位引导你的人，或者成为引导他人的人。有些智慧需要传承，有些原则需要坚守。" },
+                { id: "06", name: "恋人 (The Lovers)", interpretation: "这不是一个关于选择的故事，而是一个关于融合的故事。请审视你内心的爱意与冲突，寻找让你灵魂共鸣的平衡。" },
+                { id: "07", name: "战车 (The Chariot)", interpretation: "你的意志力就是驱动星辰的力量。别让黑白的狮子分道扬镳，专注你的目标，冲破一切阻碍。" },
+                { id: "08", name: "力量 (Strength)", interpretation: "并非只有尖牙利齿才是力量。真正的力量，是轻抚狮子的温柔，是与内心的野性握手言和。" },
+                { id: "09", name: "隐士 (The Hermit)", interpretation: "灯笼的光芒不在高处，而在你脚下。有时候，唯一的道路是向内而行。去孤独中寻找最真实的自己。" },
+                { id: "10", name: "命运之轮 (Wheel of Fortune)", interpretation: "转动是它唯一的使命。不要因为低谷而沮丧，更不要因为高处而傲慢。接受无常，便是掌控命运。" },
+                { id: "11", name: "正义 (Justice)", interpretation: "宝剑斩断迷雾，天平衡量轻重。请诚实地面对自己，所有的因果终将结算。真理终将显现。" },
+                { id: "12", name: "倒吊人 (The Hanged Man)", interpretation: "换个角度看世界，你会发现牺牲也是一种获得。别挣扎，在静止中等待智慧的顿悟。" },
+                { id: "13", name: "死亡 (Death)", interpretation: "不要害怕痛苦的告别，旧的事物必须死去，新的生命才能萌芽。这是一个重生前的洗礼。" },
+                { id: "14", name: "节制 (Temperance)", interpretation: "两个杯子的液体终将融合。这需要耐心、平衡与恰到好处的火候。请在冲突中寻找调和的艺术。" },
+                { id: "15", name: "恶魔 (The Devil)", interpretation: "锁链看起来沉重，其实锁并不在外面。检查一下你的物质欲望、恐惧或依赖，看看它们是否限制了你的自由。" },
+                { id: "16", name: "高塔 (The Tower)", interpretation: "如果地基是不稳的，那么倒塌便是不可避免的。这是一个突然且必要的剧变，虽然痛苦，但给了你从头再来的机会。" },
+                { id: "17", name: "星星 (The Star)", interpretation: "深夜里唯一的一颗星，虽然遥远，但足以为你导航。请保持希望与信念，光芒终会为你降临。" },
+                { id: "18", name: "月亮 (The Moon)", interpretation: "云层遮住了光，潜意识里的野兽开始嚎叫。这可能是一个充满迷惑、不安甚至谎言的时期，请依靠你直觉的一点点微光。" },
+                { id: "19", name: "太阳 (The Sun)", interpretation: "你是那个骑在白马上的孩子。这一刻，所有的光芒都汇聚在你身上。尽情去感受快乐、成功与生命力的释放。" },
+                { id: "20", name: "审判 (Judgement)", interpretation: "号角已经吹响。所有的过往都将在这个时刻被召唤。请诚实地回答自己：这一生，你是否无愧于心？" },
+                { id: "21", name: "世界 (The World)", interpretation: "一个圆满的句号。你完成了你的旅程，所有的元素都回到了该在的位置。接受你的完整，庆祝你的成功。" }
+            ],
+            minor_arcana: [
+                { id: "w01", name: "权杖一 (Ace of Wands)", interpretation: "一束温暖火种在你心口点亮。你不必一次看见远方，只需为此刻的热爱迈出第一步。" },
+                { id: "w02", name: "权杖二 (Two of Wands)", interpretation: "你正站在城墙上望向未知的地平线。世界很大，而你的勇气比你想象中更大。" },
+                { id: "w03", name: "权杖三 (Three of Wands)", interpretation: "船帆已离岸，信念正在回航。请耐心守望，你播下的行动会带回新的回响。" },
+                { id: "w04", name: "权杖四 (Four of Wands)", interpretation: "此刻的稳定不是停滞，而是庆祝。请允许自己在淡紫暮光里，为已走过的路举杯。" },
+                { id: "w05", name: "权杖五 (Five of Wands)", interpretation: "纷争像风中火花，提醒你辨认真正重要的方向。别耗尽自己，把力量留给真正的目标。" },
+                { id: "w06", name: "权杖六 (Six of Wands)", interpretation: "你值得被看见，也值得被赞许。请在掌声里仍保有谦逊，让荣耀成为下一段旅程的灯。" },
+                { id: "w07", name: "权杖七 (Seven of Wands)", interpretation: "你在高处守住立场，心里难免疲惫。请记得：坚持不是对抗所有人，而是忠于自己。" },
+                { id: "w08", name: "权杖八 (Eight of Wands)", interpretation: "讯息与机遇正在加速靠近。放下迟疑，顺势而行，你会与命运的节拍重新合拍。" },
+                { id: "w09", name: "权杖九 (Nine of Wands)", interpretation: "你已历经风雨，仍站在门前。让伤痕成为智慧，而不是枷锁，你比昨日更坚韧。" },
+                { id: "w10", name: "权杖十 (Ten of Wands)", interpretation: "肩上的重担提醒你该重新分配责任。你无需独自扛起一切，温柔地卸下，路会更远。" },
+                { id: "wp", name: "权杖侍从 (Page of Wands)", interpretation: "一封来自远方的热情邀请已抵达。保持好奇，像年轻旅人般去迎接新故事。" },
+                { id: "wk", name: "权杖骑士 (Knight of Wands)", interpretation: "你的行动力如烈焰奔马，带来突破。前行时记得照顾节奏，让热情可被长久燃烧。" },
+                { id: "wq", name: "权杖皇后 (Queen of Wands)", interpretation: "你散发的光是温暖而自信的。请相信你的魅力，它会吸引同频的人与机遇。" },
+                { id: "wK", name: "权杖国王 (King of Wands)", interpretation: "你已拥有统筹愿景的格局。以清晰与魄力引路，同时保有仁慈，众人会愿意追随你。" },
+
+                { id: "c01", name: "圣杯一 (Ace of Cups)", interpretation: "心泉正悄然涌动。无论是爱、疗愈或和解，请允许自己被温柔接住。" },
+                { id: "c02", name: "圣杯二 (Two of Cups)", interpretation: "两颗心在沉默中认出彼此。请珍惜这份真诚连结，它会抚平许多不安。" },
+                { id: "c03", name: "圣杯三 (Three of Cups)", interpretation: "欢笑在杯沿轻轻碰响。请与值得的人共享喜悦，让关系成为你的港湾。" },
+                { id: "c04", name: "圣杯四 (Four of Cups)", interpretation: "倦意让你忽略了眼前的小恩典。慢慢抬头看，你仍被世界温柔地递上一只杯子。" },
+                { id: "c05", name: "圣杯五 (Five of Cups)", interpretation: "悲伤是真实的，也值得被看见。可请别忘记，仍有两只杯子在你身后等待你转身。" },
+                { id: "c06", name: "圣杯六 (Six of Cups)", interpretation: "旧时光带来熟悉的香气。你可以怀念，但也要记得，把温柔带回现在。" },
+                { id: "c07", name: "圣杯七 (Seven of Cups)", interpretation: "太多幻想像雾中灯影。挑一盏最真实的光，胜过在幻象中反复徘徊。" },
+                { id: "c08", name: "圣杯八 (Eight of Cups)", interpretation: "你正学会与不再滋养你的事物道别。离开不是失败，而是对灵魂的忠诚。" },
+                { id: "c09", name: "圣杯九 (Nine of Cups)", interpretation: "愿望正在靠近，你的心也在松动。请收下这份满足，同时感恩来时的路。" },
+                { id: "c10", name: "圣杯十 (Ten of Cups)", interpretation: "情感的圆满在此刻缓缓成形。家与爱成为你最深的底气与归处。" },
+                { id: "cp", name: "圣杯侍从 (Page of Cups)", interpretation: "一则柔软而意外的消息会敲门。保持感受力，答案会先以直觉出现。" },
+                { id: "ck", name: "圣杯骑士 (Knight of Cups)", interpretation: "你正带着真心向前，像月光下的使者。勇敢表达情感，爱会听见你。" },
+                { id: "cq", name: "圣杯皇后 (Queen of Cups)", interpretation: "你拥有深海般的共情力。请在照亮他人之前，也把温柔留给自己。" },
+                { id: "cK", name: "圣杯国王 (King of Cups)", interpretation: "情绪如潮，但你已学会稳住舵盘。你的成熟，让爱与理性可以并肩而行。" },
+
+                { id: "s01", name: "宝剑一 (Ace of Swords)", interpretation: "一道清晰的思维之光劈开迷雾。真相或许锋利，却能给你真正的自由。" },
+                { id: "s02", name: "宝剑二 (Two of Swords)", interpretation: "你在两难之间暂时闭眼，不是软弱，而是在等待心与脑重新对话。" },
+                { id: "s03", name: "宝剑三 (Three of Swords)", interpretation: "伤口会疼，但也会教你辨认真心。请慢慢缝合自己，不必急着坚强。" },
+                { id: "s04", name: "宝剑四 (Four of Swords)", interpretation: "此刻需要的是休整，而非再战。安静下来，你会听见清晰重新长出枝叶。" },
+                { id: "s05", name: "宝剑五 (Five of Swords)", interpretation: "赢得争执不一定赢得内心。放下执念，你会拾回更长久的平静。" },
+                { id: "s06", name: "宝剑六 (Six of Swords)", interpretation: "你正渡过一段颠簸水域。即便尚未抵岸，也请相信方向已经变好。" },
+                { id: "s07", name: "宝剑七 (Seven of Swords)", interpretation: "你在保护自己，也在怀疑世界。请用诚实为自己松绑，轻盈会回来。" },
+                { id: "s08", name: "宝剑八 (Eight of Swords)", interpretation: "困局多半先出现在心里。你并非无路可走，只是还未转身看见出口。" },
+                { id: "s09", name: "宝剑九 (Nine of Swords)", interpretation: "夜晚放大了恐惧，但黎明会带来比例。把焦虑说出来，它就不再独占你。" },
+                { id: "s10", name: "宝剑十 (Ten of Swords)", interpretation: "一段旧痛终于抵达尽头。请允许自己在废墟上休息，新的晨光已在远处。" },
+                { id: "sp", name: "宝剑侍从 (Page of Swords)", interpretation: "你正以敏锐目光观察世界。保持求真，也保留一点柔软，知识会更有温度。" },
+                { id: "sk", name: "宝剑骑士 (Knight of Swords)", interpretation: "你带着决心高速前进。请给速度一丝节制，锋芒才不会误伤珍贵之物。" },
+                { id: "sq", name: "宝剑皇后 (Queen of Swords)", interpretation: "你拥有穿透迷雾的清明。真诚地说出边界，会让关系更健康、也更长久。" },
+                { id: "sK", name: "宝剑国王 (King of Swords)", interpretation: "理性已成为你的权杖。以公正与洞察决策，你会为自己赢得可信的未来。" },
+
+                { id: "p01", name: "星币一 (Ace of Pentacles)", interpretation: "一枚新机会在你掌心发亮。请务实栽种，它会长成稳定而丰盈的果实。" },
+                { id: "p02", name: "星币二 (Two of Pentacles)", interpretation: "你在现实与理想间灵巧平衡。别追求完美秩序，节奏感才是你的魔法。" },
+                { id: "p03", name: "星币三 (Three of Pentacles)", interpretation: "合作让蓝图有了骨架。你的专长正在被看见，请继续精进并信任团队。" },
+                { id: "p04", name: "星币四 (Four of Pentacles)", interpretation: "你想守住安全感，这是本能。也请记得，适度流动才能带来真正的丰盛。" },
+                { id: "p05", name: "星币五 (Five of Pentacles)", interpretation: "匮乏感会让心变冷，但你并不孤单。向外伸手，援助与温暖都在附近。" },
+                { id: "p06", name: "星币六 (Six of Pentacles)", interpretation: "给予与接收都需要尊严。让资源在善意中循环，你会感到更深的安稳。" },
+                { id: "p07", name: "星币七 (Seven of Pentacles)", interpretation: "你已辛勤耕耘，现在是观察生长的时刻。耐心不是停滞，而是成熟的前奏。" },
+                { id: "p08", name: "星币八 (Eight of Pentacles)", interpretation: "你在反复打磨一门手艺。每一次认真，都会把普通的一天炼成金子。" },
+                { id: "p09", name: "星币九 (Nine of Pentacles)", interpretation: "你正享受独立与成果带来的宁静。请优雅地收下这份富足，它是你努力的回礼。" },
+                { id: "p10", name: "星币十 (Ten of Pentacles)", interpretation: "长久的稳定正在成形，像一座可传承的庭院。你正在为未来世代铺路。" },
+                { id: "pp", name: "星币侍从 (Page of Pentacles)", interpretation: "一颗务实的种子刚被种下。保持学习与专注，时间会替你证明价值。" },
+                { id: "pk", name: "星币骑士 (Knight of Pentacles)", interpretation: "你以沉稳步伐前行，虽慢却可靠。持续积累，会让终点比想象更丰盛。" },
+                { id: "pq", name: "星币皇后 (Queen of Pentacles)", interpretation: "你有把生活照料成花园的能力。你的温柔与务实，会让身边的人安心扎根。" },
+                { id: "pK", name: "星币国王 (King of Pentacles)", interpretation: "你正在成为可靠与富足的源头。以责任守护成果，你会拥有稳固而宽广的版图。" }
+            ]
+        };
+
+        let selectedCards = [];
+
+        function drawCards() {
+            const ritualZone = document.getElementById("ritual-zone");
+            const inkTransition = document.getElementById("inkTransition");
+            inkTransition.classList.remove("active");
+            void inkTransition.offsetWidth;
+            inkTransition.classList.add("active");
+            ritualZone.style.opacity = "0";
+            setTimeout(() => {
+                ritualZone.style.display = "none";
+
+                const mainDisplay = document.getElementById("main-display");
+                mainDisplay.style.display = "flex";
+                const container = document.getElementById("cards-container");
+                container.innerHTML = "静心，正在与星轨共鸣...";
+
+                setTimeout(() => {
+                    container.innerHTML = "";
+                    const deck = [...tarotData.major_arcana, ...tarotData.minor_arcana];
+                    const shuffledDeck = deck.sort(() => Math.random() - 0.5);
+                    selectedCards = shuffledDeck.slice(0, 3);
+                    selectedCards.forEach((cardData, index) => createCard(container, cardData, index));
+                }, 1500);
+            }, 800);
+        }
+
+        function createCard(container, cardData, index) {
+            const cardScene = document.createElement("div");
+            cardScene.className = "card-scene";
+
+            const cardEl = document.createElement("div");
+            cardEl.className = "card";
+
+            const cardBack = document.createElement("div");
+            cardBack.className = "card-back";
+            cardBack.innerHTML = `
+                <svg class="manuscript-glyph" viewBox="0 0 100 100" aria-hidden="true">
+                    <g stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="50" cy="50" r="31"></circle>
+                        <circle cx="50" cy="50" r="23"></circle>
+                        <circle cx="50" cy="50" r="12"></circle>
+                        <circle cx="50" cy="50" r="5"></circle>
+                        <path d="M50 6v12M50 82v12M6 50h12M82 50h12"></path>
+                        <path d="M18 18l9 9M73 73l9 9M82 18l-9 9M27 73l-9 9"></path>
+                        <path d="M50 14l3 7h7l-5.6 4.2 2.2 7-6.6-4.4-6.6 4.4 2.2-7L40 21h7z"></path>
+                        <path d="M50 68l1.8 4h4.3l-3.4 2.6 1.3 4-4-2.7-4 2.7 1.3-4-3.4-2.6h4.3z"></path>
+                    </g>
+                </svg>
+            `;
+
+            const cardFront = document.createElement("div");
+            cardFront.className = "card-front";
+            cardFront.innerHTML = `<h2>${cardData.name}</h2>`;
+
+            cardEl.appendChild(cardBack);
+            cardEl.appendChild(cardFront);
+
+            cardScene.onclick = function() {
+                if (!cardEl.classList.contains("flipped")) {
+                    cardEl.classList.add("flipped");
+                }
+                cardEl.classList.remove("oracle-flip");
+                void cardEl.offsetWidth;
+                cardEl.classList.add("oracle-flip");
+                showInterpretation(cardData, index);
+            };
+
+            cardScene.appendChild(cardEl);
+            container.appendChild(cardScene);
+        }
+
+        function buildSectionText(type, cardData) {
+            if (type === "现状") {
+                return `此刻的你，像「${cardData.name}」所描绘的那样：${cardData.interpretation} 这张牌像温柔的镜子，映出你的情绪与期待，也照见你暂时不愿触碰的疲惫。你没有走错路，只是来到需要放慢、倾听内心讯号的阶段。`;
+            }
+            if (type === "指引") {
+                return `请把步伐放缓，把心安住当下。从这张牌的气息里，练习温柔而坚定地做出小决定：先照顾睡眠、先说出需求、先完成最重要的小事。别急着证明自己，也不必一次解决全部问题；当你持续稳定前进，现实会露出更柔软的缝隙。`;
+            }
+            return `当夜色褪去，你会明白：命运并非逼迫，而是邀你与真实自我重逢。你正在成为更完整的自己。真正的改变，不是一声雷鸣，而是你日复一日地善待自己、尊重边界，并继续相信光会回来。请记得，你的敏感不是负担，而是看见意义与疗愈的天赋。`;
+        }
+
+        function showInterpretation(cardData) {
+            const box = document.getElementById("interpretation-box");
+            box.style.display = "block";
+            box.innerHTML = `
+                <h3>${cardData.name}</h3>
+                <p class="segment"><strong>现状：</strong>${buildSectionText("现状", cardData)}</p>
+                <p class="segment"><strong>指引：</strong>${buildSectionText("指引", cardData)}</p>
+                <p class="segment"><strong>启示：</strong>${buildSectionText("启示", cardData)}</p>
+                <p class="closing"><em>这是一份来自宇宙的隐喻，真正的钥匙在你手中。</em></p>
+            `;
+        }
+
+        const questionInput = document.getElementById("user-question");
+        questionInput.addEventListener("mousemove", (event) => {
+            const rect = questionInput.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            questionInput.style.setProperty("--mx", `${x}%`);
+            questionInput.style.setProperty("--my", `${y}%`);
+        });
+
+        questionInput.addEventListener("input", () => {
+            questionInput.classList.remove("typing-glow");
+            void questionInput.offsetWidth;
+            questionInput.classList.add("typing-glow");
+        });
+    </script>
+</body>
+</html>
